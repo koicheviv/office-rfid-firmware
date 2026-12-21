@@ -1,0 +1,48 @@
+name: Publish staged OTA firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "staging/part-*.txt"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble OTA firmware and update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          parts=(staging/part-*.txt)
+          if [ ${#parts[@]} -eq 0 ]; then
+            echo "No staged parts remain; nothing to do."
+            exit 0
+          fi
+          cat "${parts[@]}" | tr -d '\r\n' | base64 --decode | gzip --decompress > Office_RFID_Reader_v0.1.19.bin
+          test "$(stat -c%s Office_RFID_Reader_v0.1.19.bin)" -eq 1186016
+          SHA="$(sha256sum Office_RFID_Reader_v0.1.19.bin | awk '{print $1}')"
+          test "$SHA" = "d22103752515db972d936fdf254b0ba0b1ff7a677b0953213c1d362b79811552"
+          python3 - "$SHA" <<'PY'
+          import json, sys
+          path = "manifest.json"
+          with open(path, encoding="utf-8") as f:
+              manifest = json.load(f)
+          manifest["version"] = "0.1.19"
+          manifest["firmware_url"] = "https://raw.githubusercontent.com/koicheviv/office-rfid-firmware/main/Office_RFID_Reader_v0.1.19.bin"
+          manifest["sha256"] = sys.argv[1]
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          rm -rf staging
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Office_RFID_Reader_v0.1.19.bin manifest.json staging
+          git commit -m "Publish Office RFID Reader firmware 0.1.19 for OTA"
+          git push
