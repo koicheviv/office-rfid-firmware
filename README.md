@@ -9,15 +9,17 @@ The source code and development history remain in the private `koicheviv/test` r
 - `manifest.json` — version and download metadata consumed by the ESP32.
 - `Office_RFID_Reader_vX.Y.Z.bin` — ESP32 application image for OTA, not a merged/full-flash image.
 
-## Current migration
+## Current OTA release
 
-The first firmware build configured to use this public repository will be **0.1.3**. Firmware 0.1.2 still validates the old private repository URL and cannot use this host as its OTA source.
+The current published firmware is **0.1.20**.
 
-The 0.1.3 firmware must be installed once over USB. After that, later firmware versions can be delivered through OTA.
+- `manifest.json` points to `Office_RFID_Reader_v0.1.20.bin`.
+- The published SHA-256 is `f4a6fc34ad893034392a88d1a5768dc1f14a4fd73e6324844be890565e31dd77`.
+- The file is the ESP32 application image for OTA, not the merged/full-flash image.
 
-Before activating a manifest:
-1. Upload the matching `.bin` application image to this repository's `main` branch.
-2. Replace the placeholder SHA-256 in `manifest.json` with the actual SHA-256 of that exact file.
+Before publishing another version:
+1. Upload the matching application `.bin` image to this repository's `main` branch.
+2. Replace the version, firmware URL and SHA-256 in `manifest.json`.
 3. Confirm that the raw manifest and firmware URLs are publicly accessible.
 
 Do not upload `merged.bin`; OTA requires the application `.bin` file only.
