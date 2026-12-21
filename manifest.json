@@ -1,5 +1,5 @@
 {
-  "version": "0.1.20",
-  "firmware_url": "https://raw.githubusercontent.com/koicheviv/office-rfid-firmware/main/Office_RFID_Reader_v0.1.20.bin",
-  "sha256": "f4a6fc34ad893034392a88d1a5768dc1f14a4fd73e6324844be890565e31dd77"
+  "version": "0.1.21",
+  "firmware_url": "https://raw.githubusercontent.com/koicheviv/office-rfid-firmware/main/Office_RFID_Reader_v0.1.21.bin",
+  "sha256": "d22825f8a531fd79d00e2956a81208531982434b6dfa9ed99658492ded3423a5"
 }
