@@ -2,24 +2,31 @@
 
 Public firmware hosting repository for the Office RFID Reader ESP32 project.
 
-The source code and development history remain in the private `koicheviv/test` repository. This repository contains only public OTA distribution files.
-
-## OTA layout
-
-- `manifest.json` — version and download metadata consumed by the ESP32.
-- `Office_RFID_Reader_vX.Y.Z.bin` — ESP32 application image for OTA, not a merged/full-flash image.
+Source code and development history remain in the private  repository. This repository contains only public OTA distribution files.
 
 ## Current OTA release
 
-The current published firmware is **0.1.25**.
+**Firmware 0.1.29** — compiled successfully by GitHub Actions run [#51424698977](https://github.com/koicheviv/test/actions/runs/51424698977).
 
-- `manifest.json` points to `Office_RFID_Reader_v0.1.25.bin`.
-- The published SHA-256 is `daf0514780bc1bd38593638ddd94b76d7af4fd3f5def6e19f8bd63c5313e8471`.
-- The file is the ESP32 application image for OTA, not the merged/full-flash image.
+- OTA application image: 
+- Size: 1,229,696 bytes
+- SHA-256: 
+- Build: ESP32 core 3.3.12;  partition (Minimal SPIFFS, 1.9MB APP with OTA / 128KB SPIFFS).
+- Build mode: ; the public image contains no provisioning passwords.
+- This build has passed CI compilation; physical-board validation is still pending.
 
-Before publishing another version:
-1. Upload the matching application `.bin` image to this repository's `main` branch.
-2. Replace the version, firmware URL and SHA-256 in `manifest.json`.
-3. Confirm that the raw manifest and firmware URLs are publicly accessible.
+## OTA layout
 
-Do not upload `merged.bin`; OTA requires the application `.bin` file only.
+-  — version and download metadata consumed by the ESP32.
+-  — ESP32 application image for OTA, not a merged/full-flash image.
+
+The device verifies SHA-256 before finalizing the inactive OTA application partition. The manifest hash detects a damaged or mismatched download; it is not a digital signature.
+
+## Publishing
+
+1. Build the password-free OTA application image with .
+2. Verify its SHA-256.
+3. Upload the matching  to this repository's  branch.
+4. Update  with the matching version, raw firmware URL, and SHA-256.
+
+Never upload , a USB-provisioning image, , bootloader, or partition-table image.
