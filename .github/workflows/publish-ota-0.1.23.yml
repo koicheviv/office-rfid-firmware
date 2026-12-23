@@ -1,0 +1,51 @@
+name: Publish Office RFID Reader 0.1.23 OTA
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-ota-0.1.23.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and verify build artifact
+        env:
+          ARTIFACT_URL: "https://sdmntprdenmarkeast.oaiusercontent.com/files/00000000-d5a0-9210-98d8-04a50e38e77a/raw?se=2026-12-23T11%3A47%3A20Z&sp=r&sv=2026-06-06&sr=b&scid=fa0417d9-d331-5513-867e-0c9f1d89c64d&skoid=a0b9f82a-c86e-4064-a822-2aa38890bb37&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T07%3A12%3A23Z&ske=2026-12-24T07%3A12%3A23Z&sks=b&skv=2026-06-06&sig=td7QTCaSFdGu3BIG7AFJISAwH5Xad0NAFhv7nO%2Bpfnk%3D"
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --retry-delay 2 "$ARTIFACT_URL" -o build.zip
+          unzip -p build.zip Office_RFID_Reader.ino.bin > Office_RFID_Reader_v0.1.23.bin
+          test -s Office_RFID_Reader_v0.1.23.bin
+          test "$(stat -c '%s' Office_RFID_Reader_v0.1.23.bin)" = "1218160"
+          sha256sum Office_RFID_Reader_v0.1.23.bin
+          echo "1ffd3425a3e80a17d80cc41429190c5dbaff101f4148c9750124764e18a791b7  Office_RFID_Reader_v0.1.23.bin" | sha256sum --check
+
+      - name: Update OTA manifest and README
+        run: |
+          cat > manifest.json <<'EOF'
+          {
+            "version": "0.1.23",
+            "firmware_url": "https://raw.githubusercontent.com/koicheviv/office-rfid-firmware/main/Office_RFID_Reader_v0.1.23.bin",
+            "sha256": "1ffd3425a3e80a17d80cc41429190c5dbaff101f4148c9750124764e18a791b7"
+          }
+          EOF
+          sed -i 's/0.1.22/0.1.23/g' README.md
+          sed -i 's/185f2e2f9cfbd23484631e540f846800fbc1a0b03058dbbafe51e1c2bb2ddd18/1ffd3425a3e80a17d80cc41429190c5dbaff101f4148c9750124764e18a791b7/g' README.md
+
+      - name: Publish and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Office_RFID_Reader_v0.1.23.bin manifest.json README.md
+          git rm .github/workflows/publish-ota-0.1.23.yml
+          git commit -m "Publish Office RFID Reader firmware 0.1.23"
+          git push origin HEAD:main
