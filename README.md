@@ -11,10 +11,10 @@ The source code and development history remain in the private `koicheviv/test` r
 
 ## Current OTA release
 
-The current published firmware is **0.1.22**.
+The current published firmware is **0.1.23**.
 
-- `manifest.json` points to `Office_RFID_Reader_v0.1.22.bin`.
-- The published SHA-256 is `185f2e2f9cfbd23484631e540f846800fbc1a0b03058dbbafe51e1c2bb2ddd18`.
+- `manifest.json` points to `Office_RFID_Reader_v0.1.23.bin`.
+- The published SHA-256 is `1ffd3425a3e80a17d80cc41429190c5dbaff101f4148c9750124764e18a791b7`.
 - The file is the ESP32 application image for OTA, not the merged/full-flash image.
 
 Before publishing another version:
