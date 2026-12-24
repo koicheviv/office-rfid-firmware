@@ -1,0 +1,52 @@
+name: Publish Office RFID Reader 0.1.34 OTA
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_url:
+        description: "Fresh signed download URL for the v0.1.34 OTA ZIP artifact"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and verify v0.1.34 firmware
+        env:
+          ARTIFACT_URL: ${{ inputs.artifact_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --retry-delay 2 "$ARTIFACT_URL" -o build.zip
+          unzip -l build.zip
+          unzip -p build.zip Office_RFID_Reader_v0.1.34_OTA.bin > Office_RFID_Reader_v0.1.34.bin
+          test -s Office_RFID_Reader_v0.1.34.bin
+          test "$(stat -c '%s' Office_RFID_Reader_v0.1.34.bin)" = "1236400"
+          echo "daa41352a33faf1c569a709a9f7f9ea3212205afa05cb4afda94000047984ee4  Office_RFID_Reader_v0.1.34.bin" | sha256sum --check
+
+      - name: Update OTA manifest
+        run: |
+          cat > manifest.json <<'EOF'
+          {
+            "version": "0.1.34",
+            "firmware_url": "https://raw.githubusercontent.com/koicheviv/office-rfid-firmware/main/Office_RFID_Reader_v0.1.34.bin",
+            "sha256": "daa41352a33faf1c569a709a9f7f9ea3212205afa05cb4afda94000047984ee4"
+          }
+          EOF
+
+      - name: Publish and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Office_RFID_Reader_v0.1.34.bin manifest.json
+          git rm .github/workflows/publish-ota-0.1.34.yml
+          git commit -m "Publish Office RFID Reader firmware 0.1.34"
+          git push origin HEAD:main
