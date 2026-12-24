@@ -2,18 +2,20 @@
 
 Public firmware hosting repository for the Office RFID Reader ESP32 project.
 
-Source code and development history remain in the private `koicheviv/test` repository. This repository contains only public OTA distribution files.
+The authoritative, hardware-tested source is maintained in the private repository `koicheviv/office-rfid-reader`.
 
-## Current OTA release
+## Latest validated source
 
-**Firmware 0.1.29** — compiled successfully by GitHub Actions run [#51424698977](https://github.com/koicheviv/test/actions/runs/51424698977).
+**Firmware 0.1.34** is the current validated source version. It connects to Wi-Fi and reads RFID tags, as confirmed on the target hardware. Its password-free OTA build completed successfully in GitHub Actions.
 
-- OTA application image: `Office_RFID_Reader_v0.1.29.bin`
-- Size: 1,229,696 bytes
-- SHA-256: `8395e2a27a7fe546004499b387fe20f81d9e00318cb132c8529f83e7e08c0beb`
-- Build: ESP32 core 3.3.12; `min_spiffs` partition (Minimal SPIFFS, 1.9MB APP with OTA / 128KB SPIFFS).
-- Build mode: `RFID_OTA_BUILD=1`; the public image contains no provisioning passwords.
-- This build has passed CI compilation; physical-board validation is still pending.
+- Source repository: [koicheviv/office-rfid-reader](https://github.com/koicheviv/office-rfid-reader)
+- Build run: [GitHub Actions run #12](https://github.com/koicheviv/office-rfid-reader/actions/runs/51463014515)
+- OTA image size: 1,236,400 bytes
+- OTA image SHA-256: `daa41352a33faf1c569a709a9f7f9ea3212205afa05cb4afda94000047984ee4`
+
+## Current public OTA status
+
+**The public OTA feed is still on firmware 0.1.29.** Version 0.1.34 is not yet published for device updates: the matching binary must first be uploaded to this repository and verified at its public download URL. The `manifest.json` is intentionally left unchanged until that upload is complete, so devices are not directed to a missing or unverified file.
 
 ## OTA layout
 
@@ -22,11 +24,12 @@ Source code and development history remain in the private `koicheviv/test` repos
 
 The device verifies SHA-256 before finalizing the inactive OTA application partition. The manifest hash detects a damaged or mismatched download; it is not a digital signature.
 
-## Publishing
+## Publishing checklist
 
 1. Build the password-free OTA application image with `RFID_OTA_BUILD=1`.
 2. Verify its SHA-256.
 3. Upload the matching `.bin` to this repository's `main` branch.
-4. Update `manifest.json` with the matching version, raw firmware URL, and SHA-256.
+4. Verify the public raw download URL and downloaded file hash.
+5. Update `manifest.json` with the matching version, raw firmware URL, and SHA-256.
 
 Never upload `secrets.h`, a USB-provisioning image, `merged.bin`, bootloader, or partition-table image.
