@@ -1,12 +1,9 @@
 name: Publish Office RFID Reader 0.1.34 OTA
 
 on:
-  workflow_dispatch:
-    inputs:
-      artifact_url:
-        description: "Fresh signed download URL for the v0.1.34 OTA ZIP artifact"
-        required: true
-        type: string
+  push:
+    paths:
+      - ".github/workflows/publish-ota-0.1.34.yml"
 
 permissions:
   contents: write
@@ -22,7 +19,7 @@ jobs:
 
       - name: Download and verify v0.1.34 firmware
         env:
-          ARTIFACT_URL: ${{ inputs.artifact_url }}
+          ARTIFACT_URL: "https://sdmntprnortheu.oaiusercontent.com/files/00000000-ec8c-91f4-a290-5bcf69e7df62/raw?se=2026-12-24T00%3A18%3A04Z&sp=r&sv=2026-06-06&sr=b&scid=1f9a8095-cad0-5291-983a-dc4f098fcef7&skoid=a0b9f82a-c86e-4064-a822-2aa38890bb37&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T23%3A02%3A25Z&ske=2026-12-24T23%3A02%3A25Z&sks=b&skv=2026-06-06&sig=yYF8k%2BqaIGt4T0n2LV89XzhY5QWyTSddjJlsRxVopIY%3D"
         run: |
           set -euo pipefail
           curl --fail --location --retry 2 --retry-delay 2 "$ARTIFACT_URL" -o build.zip
